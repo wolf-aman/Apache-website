@@ -9,7 +9,7 @@ pipeline {
     stage('Run Ansible Playbook') {
       steps {
         ansiblePlaybook(
-          credentialId: 'ansible-ssh',
+          credentialsId: 'ansible-ssh',
           inventory: 'inventory.ini',
           playbook: 'apache.yml',
           extras: '--ssh-extra-args="-o StrictHostKeyChecking=no"'
