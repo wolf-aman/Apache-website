@@ -19,11 +19,16 @@ pipeline {
 
     stage('Build and Push Docker Image') {
       steps {
-        script {
-          docker.withRegistry('https://index.docker.io/v1/', 'docker') {
-            def customImage = docker.build("${DOCKER_IMAGE}")
-            customImage.push()
-          }
+        withCredentials([usernamePassword(
+          credentialsId: 'docker',
+          usernameVariable: 'DOCKER_USER',
+          passwordVariable: 'DOCKER_PASS'
+        )]) {
+          sh """
+            docker build -t ${DOCKER_IMAGE} .
+            echo "\$DOCKER_PASS" | docker login -u "\$DOCKER_USER" --password-stdin
+            docker push ${DOCKER_IMAGE}
+          """
         }
       }
     }
